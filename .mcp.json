@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "parallel-search": { "type": "http", "url": "https://mcp.parallel.ai/mcp" },
+    "context7": { "type": "http", "url": "https://mcp.context7.com/mcp" }
+  }
+}
