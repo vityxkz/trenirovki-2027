@@ -47,7 +47,7 @@ test('трекер', opts, async t => {
   it('открывается без ошибок и показывает план дня', async t => {
     const p = await open(t);
     assert.equal(await p.textContent('#dname'), '8 марта');
-    assert.match(await ex(p, 'push').innerText(), /3 подхода по 14/);
+    assert.match(await ex(p, 'push').innerText(), /3 подхода по 19/);
     assert.match(await p.textContent('#dsub'), /Понедельник.*Сделано 0 из 2/);
     assert.deepEqual(p.errors, []);
   });
@@ -57,12 +57,23 @@ test('трекер', opts, async t => {
     await ex(p, 'push').click();
     await p.reload(); await ready(p);
     assert.equal(await pressed(p, 'push'), 'true');
-    assert.deepEqual((await day(p, '2027-03-08')).push, [14, 14, 14]);
+    assert.deepEqual((await day(p, '2027-03-08')).push, [19, 19, 19]);
     await ex(p, 'abs').click();
     assert.match(await p.textContent('#dsub'), /Всё сделано/);
     await p.click('#undo');
     assert.equal(await pressed(p, 'abs'), 'false');
     assert.equal(await pressed(p, 'push'), 'true');
+  });
+
+  it('старт 3×10: при максимуме 10 не опускается, с ростом максимума растёт', async t => {
+    const store = push => JSON.stringify({ days: {}, tests: { '2026-12-26': { v: { push }, u: 1 } } });
+    const [a, b] = await Promise.all([open(t, { date: '2027-01-01', store: store(10) }), open(t, { date: '2027-01-04', store: store(15) })]);
+    for (const e of ['push', 'abs']) assert.match(await ex(a, e).innerText(), /3 подхода по 10/);
+    for (let i = 0; i < 3; i++) await a.click('[data-a="w7"]');
+    assert.match(await ex(a, 'push').innerText(), /3 подхода по 10/);
+    assert.match(await ex(b, 'push').innerText(), /3 подхода по 10/);
+    for (let i = 0; i < 3; i++) await b.click('[data-a="w7"]');
+    assert.match(await ex(b, 'push').innerText(), /3 подхода по 1[12]/);
   });
 
   it('клавиши: пробел ставит галочку, стрелки листают дни', async t => {

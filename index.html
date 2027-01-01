@@ -140,16 +140,16 @@ const $=i=>document.getElementById(i),Y=2027;
 /* не пересоздаём кнопки без изменений: иначе пропадает нажатие, которое увело фокус из заметки */
 const html={},put=(i,h)=>{if(html[i]!==h)$(i).innerHTML=html[i]=h};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const EX={push:{n:'Отжимания',c:0xfff3e2,h:1.02,w:.17,d:5},abs:{n:'Пресс',c:0x1d1a20,h:.86,w:.13,d:10},pull:{n:'Подтягивания',c:0xff5a30,h:1.02,w:.17,d:3},dips:{n:'Брусья',c:0xfff3e2,h:.86,w:.13,d:3},gym:{n:'Зал',c:0x1d1a20,h:1.12,w:.26},run:{n:'Пробежка',c:0xffc928,h:.66,w:.11}};
+const EX={push:{n:'Отжимания',c:0xfff3e2,h:1.02,w:.17,d:10},abs:{n:'Пресс',c:0x1d1a20,h:.86,w:.13,d:10},pull:{n:'Подтягивания',c:0xff5a30,h:1.02,w:.17,d:3},dips:{n:'Брусья',c:0xfff3e2,h:.86,w:.13,d:3},gym:{n:'Зал',c:0x1d1a20,h:1.12,w:.26},run:{n:'Пробежка',c:0xffc928,h:.66,w:.11}};
 const REP=['push','abs','pull','dips'],MN=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'],MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],WF=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
 const p2=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},add=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
 const START=Y+'-01-01',END=Y+'-12-31',clamp=k=>k<START?START:k>END?END:k,now=()=>key(new Date());
 const num=v=>Number.isFinite(+v)?+v:0,arr=v=>Array.isArray(v)?v.map(num):[],sum=a=>a.reduce((x,y)=>x+y,0);
 let days={},plans={},tests={},sel=clamp(now()),db=null,ready=false,noteT=0;
 const mon=k=>add(k,-((dt(k).getDay()+6)%7)),wks=(a,b)=>Math.max(0,Math.round((dt(b)-dt(a))/6048e5));
-/* план считается от максимума: старт с половины, каждую неделю +10%, потолок 80% */
-let memo={};
-function norm(k,e){let M=0,b='',r0=0;const at=x=>Math.min(Math.max(1,Math.round(M*.8)),r0+Math.floor(M*wks(b,mon(x))/10));
+/* план считается от максимума: старт с половины, каждую неделю +10%, потолок 80%; ниже своего старта (MIN) план не опускается */
+let memo={};const MIN={push:10,abs:10};
+function norm(k,e){let M=0,b='',r0=0;const at=x=>Math.max(MIN[e]||1,Math.min(Math.round(M*.8),r0+Math.floor(M*wks(b,mon(x))/10)));
  for(const t of Object.keys(tests).sort()){if(t>k&&M)break;const v=num(tests[t]?.[e]);if(!v||v==M)continue;const was=M&&v>M?at(t)+1:0;M=v;b=mon(t<Y+'-01-04'?Y+'-01-04':t);r0=Math.min(Math.max(1,Math.round(v*.8)),Math.max(1,Math.round(v/2),was))}
  return M?[M>=20?4:3,at(k)]:[3,Math.min(25,EX[e].d+wks(Y+'-01-04',mon(k)))]}
 const isTest=k=>{const n=Math.round((dt(k)-dt(Y+'-01-29'))/864e5);return n>=0&&n%28==0};
