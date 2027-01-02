@@ -70,6 +70,9 @@ test('трекер', opts, async t => {
     const [a, b] = await Promise.all([open(t, { date: '2027-01-01', store: store(10) }), open(t, { date: '2027-01-04', store: store(15) })]);
     for (const e of ['push', 'abs']) assert.match(await ex(a, e).innerText(), /3 подхода по 10/);
     for (let i = 0; i < 3; i++) await a.click('[data-a="w7"]');
+    const d = await open(t, { date: '2027-01-05', store: JSON.stringify({ days: {}, tests: { '2026-12-26': { v: { dips: 5, pull: 5 }, u: 1 } } }) });
+    assert.match(await ex(d, 'dips').innerText(), /3 подхода по 10/);
+    assert.match(await ex(d, 'pull').innerText(), /3 подхода по 3/);
     assert.match(await ex(a, 'push').innerText(), /3 подхода по 10/);
     assert.match(await ex(b, 'push').innerText(), /3 подхода по 10/);
     for (let i = 0; i < 3; i++) await b.click('[data-a="w7"]');
